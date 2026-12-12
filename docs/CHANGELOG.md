@@ -8,6 +8,19 @@ notes the pull request (PR) it landed in, so it can always be traced back in the
 
 ## 2026-12-12
 
+### Automatic checks on three systems, and three bugs fixed (PR #N)
+
+- **Closing APRS Command no longer loses the last stations heard.** Station positions are saved in the
+  background; until now, closing the program right after a packet arrived could drop that save. Closing now
+  finishes every save still waiting first.
+- **The automatic tests no longer contact CalTopo.** The tests for CalTopo forwarding were sending real
+  position reports to caltopo.com; they now use a stand-in, so nothing leaves the computer when tests run.
+- **CalTopo positions are always sent with a decimal point**, even on a computer set to a language that
+  writes decimals with a comma (where CalTopo would have received unreadable positions).
+- Every proposed change is now built and tested on Windows, macOS and Linux, and any compiler warning
+  stops it. A new test checks that the database engine (SQLite) is a version without a known security problem.
+- The engineering standard copy is updated to 1.3.2.
+
 ### Adopted the KE4CON Engineering Standard 1.2.2 — registration (Pass 1)
 
 This project now follows the KE4CON Engineering Standard: a copy is in `standards/`, CLAUDE.md imports its one-page summary, and a weekly check warns when the copy falls behind. Nothing in the project's code or documents changed. The adoption audit (comparing the project with every part of the standard and fixing the gaps) follows in later pull requests; its findings go in `docs/internal/audit/FINDINGS.md`.

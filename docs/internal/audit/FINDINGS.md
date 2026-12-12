@@ -9,17 +9,17 @@ Status: ☑ fixed (name the regression test) · ◐ partial · ☐ open · ⏸ w
 
 | Hook | This project |
 |---|---|
-| **Languages / stack** | |
-| **Build command** | |
-| **Test command** | |
-| **Coverage command** | |
-| **Static analysis / lint** | |
-| **Run / launch the app** | |
-| **Input-parsing surfaces** (fuzz targets, M3) | |
+| **Languages / stack** | C# / .NET 10, Avalonia 11.3.7 desktop, Mapsui maps, SQLite (Microsoft.Data.Sqlite) |
+| **Build command** | `dotnet build CrossPlatformAprs.sln -c Release -warnaserror` |
+| **Test command** | `dotnet test tests/Aprs.Tests/Aprs.Tests.csproj -c Release` (1,496 tests, 2026-12-12) |
+| **Coverage command** | not set up yet |
+| **Static analysis / lint** | .NET analyzers in the build (warnings are errors in CI) |
+| **Run / launch the app** | `dotnet run --project src/Aprs.Desktop` |
+| **Input-parsing surfaces** (fuzz targets, M3) | APRS packet parser (`Aprs.Core`), KISS/AGWPE framing (`Aprs.Transport`); harness in `tests/Aprs.FuzzHarness` |
 | **Reference oracle** (M2) | |
 | **Concurrency hot spots** (M5) | |
-| **Security-sensitive surfaces** (M6) | |
-| **Real-world side effects** (P8) | |
+| **Security-sensitive surfaces** (M6) | local REST/WebSocket API (`AprsCommand.Api`), APRS-IS passcode, CalTopo forwarding |
+| **Real-world side effects** (P8) | transmitting on RF (TNC/KISS), APRS-IS uploads, CalTopo position reports |
 | **Canonical spec / docs to check against** (M9) | |
 | **Known-latent list** | see CLAUDE.md "Unverified on hardware" |
 
@@ -45,6 +45,39 @@ Scope: <what was covered — and any cap on it>.
 ---
 
 ## Sessions
+
+### 2026-12-12 — Pass 2 step 1: CI, zero warnings, packages, test isolation (M0 build + M8 flake hunt)
+Scope: build with warnings as errors, package vulnerability audit, the full test suite run repeatedly on
+Linux. Not covered: Windows/macOS runs before CI, the docs pipeline, the Help menu, screenshots, the
+fuzz harness, the release workflow.
+- ☑ CI built on Linux only and allowed warnings. — `.github/workflows/ci.yml`: Windows, macOS and Linux,
+  warnings as errors, every test. The build already had 0 warnings; `dotnet list package --vulnerable`
+  found nothing.
+- ☑ **Tests sent real position reports to caltopo.com** (call sign KE4CON, a made-up map) — the forwarder
+  built its own `HttpClient`, so every enabled-forwarding test POSTed to the live service (P8), and the
+  count the tests checked dropped whenever the POST failed. — `CalTopoForwardingService` takes an
+  `HttpMessageHandler`; the tests use a fake. Test: `OnPacketParsed_ValidPosition_PostsTheReportThroughTheGivenHandler`.
+- ☑ Position reports formatted with the computer's own number settings: on a comma-decimal system CalTopo
+  would get `lat=41,500000`. — `FormattableString.Invariant`. Test:
+  `OnPacketParsed_CommaDecimalCulture_StillSendsDotDecimals` (failed before the fix, passes after).
+- ☑ **Closing the program could lose the last stations heard:** `SqliteStationDatabase` saved in fire-and-
+  forget tasks and `Dispose` closed the database without waiting, so a save still queued was dropped. Its
+  test hid this with a 400 ms sleep and failed about one run in four. — Saves go through a queue, oldest
+  first; each is taken off the queue and run under the database lock (one save per lock, so closing can step
+  in between); `Dispose` runs whatever is still queued itself, for at most 2 seconds so a flood of packets
+  can't hang the exit, then closes. (A first try that waited for the background tasks still lost saves under
+  load; a second that held the lock for the whole queue made closing take 32–56 s in the flood test.) Test:
+  `Dispose_RightAfterAPacket_StillSavesTheStation` (25 repetitions); the sleep is gone;
+  `ConcurrentProcessPacketAndDispose_DoesNotThrow` still passes, in 3 s.
+- ☑ No test of the loaded native SQLite version (STACK-DOTNET, CVE-2025-6965). — `NativeSqliteVersionTests`.
+- ☐ **Avalonia 11.3.7; the standard says Avalonia 12** (STACK-DOTNET, DECIDED). Moving is a real upgrade and
+  the map library (`Mapsui.Avalonia` 5.1.0) is built for Avalonia 11. Open: owner's decision (P14) — upgrade,
+  or record APRS-Command as an exception with the reason.
+- ☐ `Microsoft.Data.Sqlite` 9.0.0 and `System.IO.Ports` 9.0.0 while the rest of the stack is .NET 10. No
+  known vulnerability; open: move to 10.x in a later package PR.
+- ☐ CalTopo send failures are swallowed with no record (P6: never swallow silently). Open.
+- ☐ `global.json` asks for SDK 10.0.203 or newer; checked here with 10.0.116 (the newest available on this
+  machine) by building from outside the repository. CI uses the real version.
 
 ### 2026-12-12 — Registered under the standard 1.2.2 (Pass 1; tier: Full, provisional)
 Registration only: `standards/`, the CLAUDE.md import, this ledger, the changelog and the version check. Not covered: everything else.

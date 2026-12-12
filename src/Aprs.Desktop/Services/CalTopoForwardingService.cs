@@ -39,9 +39,18 @@ public sealed class CalTopoForwardingService : IAsyncDisposable
     private CalTopoSettings settings;
 
     public CalTopoForwardingService(CalTopoSettings settings)
+        : this(settings, new HttpClientHandler())
+    {
+    }
+
+    /// <summary>
+    /// Builds the service on a given HTTP handler. Tests pass a fake one so that no test can ever
+    /// send a position report to the real CalTopo service (KE4CON Engineering Standard, P8).
+    /// </summary>
+    public CalTopoForwardingService(CalTopoSettings settings, HttpMessageHandler handler)
     {
         this.settings = settings;
-        http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd(AppVersion.UserAgent);
     }
 
@@ -103,11 +112,10 @@ public sealed class CalTopoForwardingService : IAsyncDisposable
     {
         try
         {
-            var url = $"{BaseUrl}" +
-                      $"?id={Uri.EscapeDataString(callsign)}" +
-                      $"&lat={lat:F6}" +
-                      $"&lng={lon:F6}" +
-                      $"&mapId={Uri.EscapeDataString(mapId)}";
+            // Invariant culture: a computer set to a comma-decimal language would otherwise send
+            // "lat=41,500000", which CalTopo can't read.
+            var url = FormattableString.Invariant(
+                $"{BaseUrl}?id={Uri.EscapeDataString(callsign)}&lat={lat:F6}&lng={lon:F6}&mapId={Uri.EscapeDataString(mapId)}");
 
             using var response = await http.PostAsync(url, null).ConfigureAwait(false);
             // CalTopo returns {"result":{},"status":"ok","timestamp":...} on success.
