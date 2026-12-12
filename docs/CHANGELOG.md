@@ -8,7 +8,7 @@ notes the pull request (PR) it landed in, so it can always be traced back in the
 
 ## 2026-12-12
 
-### Automatic checks on three systems, and three bugs fixed (PR #N)
+### Automatic checks on three systems, and three bugs fixed (PR #178)
 
 - **Closing APRS Command no longer loses the last stations heard.** Station positions are saved in the
   background; until now, closing the program right after a packet arrived could drop that save. Closing now
