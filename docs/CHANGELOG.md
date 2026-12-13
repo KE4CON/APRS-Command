@@ -6,6 +6,17 @@ notes the pull request (PR) it landed in, so it can always be traced back in the
 
 ---
 
+## 2026-12-13
+
+### CalTopo forwarding removed (PR #179)
+
+- APRS Command no longer contains a CalTopo / SARTopo position forwarder. It had no screen to turn it on, so
+  no one could have been using it without editing the settings file by hand, and CalTopo work belongs in
+  FieldCommand IMS (which imports CalTopo and SARTopo maps for its tactical map). A settings file from an
+  earlier version still loads normally; its old CalTopo section is simply dropped.
+
+---
+
 ## 2026-12-12
 
 ### Automatic checks on three systems, and three bugs fixed (PR #178)

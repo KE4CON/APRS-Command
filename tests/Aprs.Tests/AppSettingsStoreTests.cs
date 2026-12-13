@@ -130,6 +130,26 @@ public sealed class AppSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Load_FileFromBeforeCalTopoWasRemoved_LoadsAndKeepsEverythingElse()
+    {
+        // CalTopo forwarding was removed on 2026-12-13 (owner's decision: CalTopo belongs in FieldCommand
+        // IMS, not APRS Command). A settings file saved by an older version still has its "calTopo" section;
+        // it must load normally, keep every other setting, and drop the old section on the next save.
+        var store = NewStore();
+        store.Save(AppSettings.Default with { Station = StationProfile.Default with { Callsign = "KE4CON" }, DarkMode = true });
+        var root = JsonNode.Parse(File.ReadAllText(settingsPath))!.AsObject();
+        root["calTopo"] = JsonNode.Parse("""{ "enabled": true, "mapId": "ABCD", "forwardAprsIsPackets": true, "forwardRfPackets": true, "minimumIntervalSeconds": 60 }""");
+        File.WriteAllText(settingsPath, root.ToJsonString());
+
+        var loaded = NewStore().Load();
+        Assert.Equal("KE4CON", loaded.Station.Callsign);
+        Assert.True(loaded.DarkMode);
+
+        NewStore().Save(loaded);
+        Assert.DoesNotContain("calTopo", File.ReadAllText(settingsPath), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void Load_WithCorruptFile_ReturnsDefaultsAndDoesNotThrow()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(settingsPath)!);

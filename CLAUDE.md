@@ -39,6 +39,10 @@ Audit trail for this project: `docs/CHANGELOG.md` (changes) and `docs/internal/a
 ## Related Programs — Do Not Merge
 - **Activation Planner** — separate pre-operation planning tool (bands/antennas/checklists via VOACAP). Shares the author and the general tech stack/architecture pattern, **no shared code**.
 - **IcomRigControl**, **FieldCommand IMS** — separate programs. No integration.
+- **DECISION (2026-12-13, Jim): no CalTopo / SARTopo in APRS Command.** CalTopo work belongs in FieldCommand
+  IMS (its offline CalTopo/SARTopo map import). A live CalTopo position forwarder had been in APRS Command since
+  the first commit (2026-08-15) with no decision behind it and no screen to turn it on; it was removed in
+  PR #179. Do not add CalTopo/SARTopo features here; reopen only if Jim asks for it.
 
 ## Architecture Layers (compiler-enforced by `ProjectReference`; never mix concerns)
 Dependencies flow downward only. Each layer sees only the layers below it.
@@ -121,6 +125,7 @@ This software can key a real transmitter (RF via KISS/AGWPE) and post to the APR
 - Do not add NuGet packages without listing them above first.
 - Do not copy UI-View32 code, assets, copyrighted text, or proprietary map data.
 - Do not implement features that encourage unlicensed/unauthorized transmitting.
+- Do not add CalTopo/SARTopo features — they belong in FieldCommand IMS (decision above, 2026-12-13).
 
 ## Build & Run
 ```bash

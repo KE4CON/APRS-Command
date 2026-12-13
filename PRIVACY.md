@@ -29,8 +29,8 @@ these enabled, the app makes no outbound connections. The possible connections a
 - **Radio / TNC links** — local hardware or software TNCs (no internet involved).
 - **Map tiles** — background map imagery is fetched from the map provider you select, for the area you
   view.
-- **Optional third-party integrations** — each is opt-in and off by default (for example RepeaterBook,
-  CalTopo/SARTopo, or weather alerts). When you enable one, the app contacts only that provider's own
+- **Optional third-party integrations** — each is opt-in and off by default (for example RepeaterBook or
+  weather alerts). When you enable one, the app contacts only that provider's own
   service, over HTTPS, for the feature you asked for. It never shares your data with any other party.
 
 ## Credentials

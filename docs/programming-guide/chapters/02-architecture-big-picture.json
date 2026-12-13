@@ -243,7 +243,7 @@
       "code": "// Every parsed position packet updates the net-control roster:\nrt.Coordinator.PacketParsed += (_, e) =>\n{\n    if (e.Packet is not PositionAprsPacket pos) return;\n    Dispatcher.UIThread.Post(() =>\n        rt.MainViewModel.NetControl.ProcessHeardStation(\n            pos.SourceCallsign, pos.Latitude, pos.Longitude, pos.Comment, pos.ReceivedAtUtc));\n};"
     },
     {
-      "p": "That same `PacketParsed` event is the tap that feeds weather to the weather window, telemetry to the telemetry monitor, positions to station trails and geofence checks, statistics to the counters, and packets to the CalTopo forwarder — each in its own tidy `Wire...` method. Because they all filter by packet type (\"is this a `WeatherAprsPacket`?\") and by source tag, each feature quietly ignores everything that isn't its business. This is the whole architecture in action: one stream in, many independent listeners, each doing one thing well."
+      "p": "That same `PacketParsed` event is the tap that feeds weather to the weather window, telemetry to the telemetry monitor, positions to station trails and geofence checks, and packets to the statistics counters — each in its own tidy `Wire...` method. Because they all filter by packet type (\"is this a `WeatherAprsPacket`?\") and by source tag, each feature quietly ignores everything that isn't its business. This is the whole architecture in action: one stream in, many independent listeners, each doing one thing well."
     },
     {
       "h1": "Why It Matters / Design Takeaways"
