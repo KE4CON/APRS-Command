@@ -81,9 +81,10 @@ fuzz harness, the release workflow.
   `Dispose_RightAfterAPacket_StillSavesTheStation` (25 repetitions); the sleep is gone;
   `ConcurrentProcessPacketAndDispose_DoesNotThrow` still passes, in 3 s.
 - ☑ No test of the loaded native SQLite version (STACK-DOTNET, CVE-2025-6965). — `NativeSqliteVersionTests`.
-- ☐ **Avalonia 11.3.7; the standard says Avalonia 12** (STACK-DOTNET, DECIDED). Moving is a real upgrade and
-  the map library (`Mapsui.Avalonia` 5.1.0) is built for Avalonia 11. Open: owner's decision (P14) — upgrade,
-  or record APRS-Command as an exception with the reason.
+- ⏸ **Avalonia 11.3.7; the standard says Avalonia 12** (STACK-DOTNET, DECIDED). — Not open: already decided
+  as **P1** in `APRS-Command_Decisions_Log.md` (upgrade deliberately on its own branch with a manual UI pass,
+  not urgent); this entry wrongly called it open and was corrected 2026-12-13. Use `Mapsui.Avalonia12` 5.2.0
+  or later (stable SkiaSharp).
 - ☐ `Microsoft.Data.Sqlite` 9.0.0 and `System.IO.Ports` 9.0.0 while the rest of the stack is .NET 10. No
   known vulnerability; open: move to 10.x in a later package PR.
 - ⏸ CalTopo send failures are swallowed with no record (P6: never swallow silently). — Moot: CalTopo
