@@ -323,6 +323,9 @@ currently blocked on 12. Schedule it deliberately rather than rushing.
 full test suite (note: the ~1208 tests cover Core/Services/Transport, **not** the Avalonia views, so a
 manual UI smoke test is required); verify on Raspberry Pi ARM64; update the Avalonia version in
 `CLAUDE.md`.
+**Update 2026-12-13:** still decided, still not scheduled (owner confirmed). One dependency note checked on
+NuGet: `Mapsui.Avalonia12` 5.1.0 required a *preview* SkiaSharp (3.119.4-preview.1.1); **5.2.0
+(2026-11-17) requires the stable SkiaSharp 3.119.4**, so use 5.2.0 or later when this is done.
 
 ### P2 — Candidate improvements identified during the 2026-07-31 review (not yet scheduled)
 Captured so they are not lost; ranked by value. None is a defect — the critical tier was already
