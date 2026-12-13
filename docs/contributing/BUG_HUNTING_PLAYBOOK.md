@@ -29,7 +29,7 @@ Bugs cluster by subsystem. "Fully spec compliant" hardens the first pillar only.
 | Feature logic | digipeater/iGate rules, replay, messaging, beaconing, GPS | unit tests + scenario tests |
 | UI / rendering | Avalonia views, layout, windows, map | exploratory use + headless VM tests |
 | Concurrency | transports, ingestion, coordinators, shared state | stress tests + review |
-| Integrations / transports | APRS-IS, KISS/serial/AGWPE, RepeaterBook, Winlink, CalTopo, NWS | real-endpoint + fault injection |
+| Integrations / transports | APRS-IS, KISS/serial/AGWPE, RepeaterBook, Winlink, NWS | real-endpoint + fault injection |
 | Persistence | SQLite station DB, settings | corruption/round-trip tests |
 | Safety-critical (EmComm) | transmit-safety authority, ACK/retry, failover | exhaustive "must never fail" tests |
 

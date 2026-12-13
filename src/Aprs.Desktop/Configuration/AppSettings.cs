@@ -29,8 +29,7 @@ public sealed record AppSettings(
     WinlinkSettings Winlink,
     SessionTemplateSettings SessionTemplates,
     VoiceSettings Voice,
-    RepeaterBookSettings RepeaterBook,
-    CalTopoSettings CalTopo)
+    RepeaterBookSettings RepeaterBook)
 {
     public const int CurrentSchemaVersion = 2;
 
@@ -53,6 +52,5 @@ public sealed record AppSettings(
         Winlink: WinlinkSettings.Default,
         SessionTemplates: SessionTemplateSettings.Default,
         Voice: VoiceSettings.Default,
-        RepeaterBook: RepeaterBookSettings.Default,
-        CalTopo: CalTopoSettings.Default);
+        RepeaterBook: RepeaterBookSettings.Default);
 }

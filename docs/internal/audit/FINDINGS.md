@@ -18,8 +18,8 @@ Status: ☑ fixed (name the regression test) · ◐ partial · ☐ open · ⏸ w
 | **Input-parsing surfaces** (fuzz targets, M3) | APRS packet parser (`Aprs.Core`), KISS/AGWPE framing (`Aprs.Transport`); harness in `tests/Aprs.FuzzHarness` |
 | **Reference oracle** (M2) | |
 | **Concurrency hot spots** (M5) | |
-| **Security-sensitive surfaces** (M6) | local REST/WebSocket API (`AprsCommand.Api`), APRS-IS passcode, CalTopo forwarding |
-| **Real-world side effects** (P8) | transmitting on RF (TNC/KISS), APRS-IS uploads, CalTopo position reports |
+| **Security-sensitive surfaces** (M6) | local REST/WebSocket API (`AprsCommand.Api`), APRS-IS passcode |
+| **Real-world side effects** (P8) | transmitting on RF (TNC/KISS), APRS-IS uploads |
 | **Canonical spec / docs to check against** (M9) | |
 | **Known-latent list** | see CLAUDE.md "Unverified on hardware" |
 
@@ -45,6 +45,17 @@ Scope: <what was covered — and any cap on it>.
 ---
 
 ## Sessions
+
+### 2026-12-13 — CalTopo forwarder removed (owner's decision)
+Scope: every CalTopo reference in code, tests, settings and documents. Not covered: the archived guides in
+`docs/archive/` (kept as they were).
+- ☑ A CalTopo/SARTopo live position forwarder sat in APRS Command with no decision record, no user manual
+  entry and no screen to enable it (only a hand-edited settings file could); the owner's intent is that
+  CalTopo work lives in FieldCommand IMS. — Removed `CalTopoForwardingService`, `CalTopoSettings`, its
+  start-up wiring, the `calTopo` settings section and its 18 tests; PRIVACY.md, SECURITY.md, the bug-hunting
+  playbook and the Programming Guide updated. Decision recorded in CLAUDE.md. Test:
+  `AppSettingsStoreTests.Load_FileFromBeforeCalTopoWasRemoved_LoadsAndKeepsEverythingElse` (an old settings
+  file with a `calTopo` section loads, keeps every other setting, and loses the section on the next save).
 
 ### 2026-12-12 — Pass 2 step 1: CI, zero warnings, packages, test isolation (M0 build + M8 flake hunt)
 Scope: build with warnings as errors, package vulnerability audit, the full test suite run repeatedly on
@@ -75,7 +86,8 @@ fuzz harness, the release workflow.
   or record APRS-Command as an exception with the reason.
 - ☐ `Microsoft.Data.Sqlite` 9.0.0 and `System.IO.Ports` 9.0.0 while the rest of the stack is .NET 10. No
   known vulnerability; open: move to 10.x in a later package PR.
-- ☐ CalTopo send failures are swallowed with no record (P6: never swallow silently). Open.
+- ⏸ CalTopo send failures are swallowed with no record (P6: never swallow silently). — Moot: CalTopo
+  forwarding was removed on 2026-12-13 (owner's decision, PR #179).
 - ☐ `global.json` asks for SDK 10.0.203 or newer; checked here with 10.0.116 (the newest available on this
   machine) by building from outside the repository. CI uses the real version.
 

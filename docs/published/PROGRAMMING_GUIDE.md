@@ -2,7 +2,7 @@
 
 *How and why the code works — a maintainer's field guide, in plain language.*
 
-*Generated August 06, 2026 · Markdown is the living source of truth.*
+*Generated December 13, 2026 · Markdown is the living source of truth.*
 
 
 ---
@@ -377,7 +377,7 @@ rt.Coordinator.PacketParsed += (_, e) =>
 };
 ```
 
-That same `PacketParsed` event is the tap that feeds weather to the weather window, telemetry to the telemetry monitor, positions to station trails and geofence checks, statistics to the counters, and packets to the CalTopo forwarder — each in its own tidy `Wire...` method. Because they all filter by packet type ("is this a `WeatherAprsPacket`?") and by source tag, each feature quietly ignores everything that isn't its business. This is the whole architecture in action: one stream in, many independent listeners, each doing one thing well.
+That same `PacketParsed` event is the tap that feeds weather to the weather window, telemetry to the telemetry monitor, positions to station trails and geofence checks, and packets to the statistics counters — each in its own tidy `Wire...` method. Because they all filter by packet type ("is this a `WeatherAprsPacket`?") and by source tag, each feature quietly ignores everything that isn't its business. This is the whole architecture in action: one stream in, many independent listeners, each doing one thing well.
 
 
 ## Why It Matters / Design Takeaways
@@ -3465,8 +3465,7 @@ public sealed record AppSettings(
     WinlinkSettings Winlink,
     SessionTemplateSettings SessionTemplates,
     VoiceSettings Voice,
-    RepeaterBookSettings RepeaterBook,
-    CalTopoSettings CalTopo)
+    RepeaterBookSettings RepeaterBook)
 ```
 
 This is `AppSettings.cs`. It is a C# *record* — a compact way to declare an immutable data object (immutable means: once created, its fields never change; to "change" one you make a fresh copy with the one field swapped). Each parameter is a *section*: `Station` holds identity and position, `Connections` holds the list of radios/network links, `IGate` holds the internet-gateway options, and so on. The very first field, `SchemaVersion`, is a version stamp we will come back to.

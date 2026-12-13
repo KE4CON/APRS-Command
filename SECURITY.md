@@ -30,7 +30,7 @@ installation runs independently on the operator's own machine.
   described below.
 - Network activity is limited to the services the operator explicitly
   configures and enables (APRS-IS, RF/TNC connections, and optional
-  integrations such as RepeaterBook, CalTopo/SARTopo, and NWS alerts).
+  integrations such as RepeaterBook and NWS alerts).
 
 ## 2. Third-Party API Integrations
 
@@ -82,20 +82,7 @@ below.
   `src/Aprs.Desktop/ViewModels/RepeaterDirectoryViewModel.cs`,
   `src/Aprs.Desktop/Configuration/RepeaterBookSettings.cs`.
 
-### 2.2 CalTopo / SARTopo (live position forwarding)
-
-- **Purpose:** optionally forwards received station positions to a
-  CalTopo/SARTopo map for SAR coordinators, using CalTopo's public
-  position-reporting endpoint.
-- **Credentials:** this integration does not use an API key or account
-  authentication — only a Map ID the operator copies from their own
-  CalTopo map, which is not a secret credential.
-- **Trigger and rate limiting:** forwarding only occurs while explicitly
-  enabled, with a configurable minimum interval between updates (default
-  60 seconds).
-- **Source:** `src/Aprs.Desktop/Configuration/CalTopoSettings.cs`.
-
-### 2.3 Future integrations
+### 2.2 Future integrations
 
 Any future third-party API integration will follow the same pattern
 described in this document: opt-in, user-initiated or clearly rate
