@@ -20,6 +20,13 @@ public sealed class SqliteStationDatabase : IStationDatabase, IDisposable
     // persist/delete goes through this lock, which also guards against use-after-dispose (audit C4).
     private readonly object dbLock = new();
     private bool disposed;
+    // Writes waiting to run, oldest first. A background task drains them; Dispose drains whatever is
+    // left itself before closing, so the last packets before the program closes are saved, in order,
+    // instead of dropped (before 2026-12-12 a write still queued at Dispose was silently lost).
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Action> pendingWrites = new();
+    // How long closing may spend saving what is still queued — enough for any normal backlog, short
+    // enough that a flood of packets right before closing can't make the program hang on exit.
+    private static readonly TimeSpan DisposeSaveBudget = TimeSpan.FromSeconds(2);
 
     public static string DatabasePath =>
         Path.Combine(
@@ -64,7 +71,7 @@ public sealed class SqliteStationDatabase : IStationDatabase, IDisposable
             var snapshot = inner.GetStation(callsign);
             if (snapshot is not null)
             {
-                Task.Run(() => PersistSnapshot(snapshot));
+                Background(() => PersistSnapshot(snapshot));
             }
         }
     }
@@ -85,7 +92,7 @@ public sealed class SqliteStationDatabase : IStationDatabase, IDisposable
     public TacticalLabel SetTacticalLabel(string callsign, string label, string? notes, DateTimeOffset now)
     {
         var result = inner.SetTacticalLabel(callsign, label, notes, now);
-        Task.Run(() => PersistTacticalLabel(result));
+        Background(() => PersistTacticalLabel(result));
         return result;
     }
 
@@ -94,7 +101,7 @@ public sealed class SqliteStationDatabase : IStationDatabase, IDisposable
         var removed = inner.RemoveTacticalLabel(callsign);
         if (removed)
         {
-            Task.Run(() => DeleteTacticalLabel(callsign));
+            Background(() => DeleteTacticalLabel(callsign));
         }
 
         return removed;
@@ -105,7 +112,7 @@ public sealed class SqliteStationDatabase : IStationDatabase, IDisposable
     public void ClearTacticalLabels()
     {
         inner.ClearTacticalLabels();
-        Task.Run(DeleteAllTacticalLabels);
+        Background(DeleteAllTacticalLabels);
     }
 
     public void Dispose()
@@ -113,9 +120,33 @@ public sealed class SqliteStationDatabase : IStationDatabase, IDisposable
         lock (dbLock)
         {
             if (disposed) return;
+            DrainPendingWrites(DisposeSaveBudget); // the lock is re-entrant, so each write's RunWrite can take it
             disposed = true;
             connection.Close();
             connection.Dispose();
+        }
+    }
+
+    // Queues a write and runs the queue off the calling thread (the UI must not wait on the disk).
+    private void Background(Action write)
+    {
+        pendingWrites.Enqueue(write);
+        Task.Run(() => DrainPendingWrites(Timeout.InfiniteTimeSpan));
+    }
+
+    // Taking a write off the queue and running it happen under the one lock, so Dispose can never
+    // close the connection between the two (which would drop that write). The lock is taken once per
+    // write, not for the whole queue, so Dispose can step in between writes during a flood of packets.
+    private void DrainPendingWrites(TimeSpan budget)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (budget == Timeout.InfiniteTimeSpan || clock.Elapsed < budget)
+        {
+            lock (dbLock)
+            {
+                if (!pendingWrites.TryDequeue(out var write)) return;
+                write(); // goes through RunWrite: best-effort, no-op after Dispose
+            }
         }
     }
 

@@ -22,15 +22,27 @@ public sealed class SqliteStationDatabaseTests : IDisposable
     private static AprsPacket Position(string callsign) =>
         new AprsParser().Parse($"{callsign}>APRS,TCPIP*:=3903.50N/07201.75W-Test", DateTimeOffset.UtcNow);
 
-    // Writes the packet, lets the single async persist settle, then disposes the writer and returns a fresh
-    // reader instance. No concurrent connections — RunWrite swallows lock-contention errors, so competing
-    // readers during the pending write would non-deterministically drop it.
+    // Writes the packet and closes the writer straight away: Dispose waits for the pending background
+    // write, so the station must be in the file afterwards. (Until 2026-12-12 this helper slept 400 ms and
+    // hoped the write had finished — it failed about one run in four, and so could a real close.)
     private void PersistThenClose(string callsign)
     {
         var db = new SqliteStationDatabase(new StationDatabase(), dbPath);
         db.ProcessPacket(Position(callsign));
-        Thread.Sleep(400); // the lone write, uncontended, completes in a few ms
         db.Dispose();
+    }
+
+    [Fact]
+    public void Dispose_RightAfterAPacket_StillSavesTheStation()
+    {
+        // Repeated, because the lost write was a race: once is not proof.
+        for (var i = 0; i < 25; i++)
+        {
+            var call = $"RACE{i}";
+            PersistThenClose(call);
+            using var reopened = new SqliteStationDatabase(new StationDatabase(), dbPath);
+            Assert.NotNull(reopened.GetStation(call));
+        }
     }
 
     [Fact]
