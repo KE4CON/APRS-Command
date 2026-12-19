@@ -99,3 +99,7 @@ fuzz harness, the release workflow.
 ### 2026-12-12 — Registered under the standard 1.2.2 (Pass 1; tier: Full, provisional)
 Registration only: `standards/`, the CLAUDE.md import, this ledger, the changelog and the version check. Not covered: everything else.
 - ☐ Adoption audit (Pass 2): compare the project with each document in `standards/`, fill in the audit hooks above, record each gap here.
+
+## 2026-12-19 | P17 operator review pending
+
+Check a first use, repeat use and disconnected recovery on each supported platform. No operator results claimed by this documentation update.
